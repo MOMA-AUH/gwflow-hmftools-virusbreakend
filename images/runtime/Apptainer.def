@@ -1,0 +1,23 @@
+Bootstrap: docker
+From: quay.io/nf-core/gridss@sha256:cdce2af14f90468d12c578dbd3d7a3ead97abee249bd751dcaf624d221c0c7e2
+
+# Preserve the tested nf-core environment, including its non-Conda setup.
+%files
+    envs /opt/gwflow-envs
+
+%post
+    set -eu
+    test -d /env/conda-meta
+    mkdir -p /opt/conda/envs
+    ln -s /env /opt/conda/envs/runtime
+
+%environment
+    export PATH="/env/bin:$PATH"
+
+%test
+    set -eu
+    export PATH="/env/bin:$PATH"
+    for tool in virusbreakend gridss kraken2 samtools bwa java; do
+        command -v "$tool"
+    done
+    bash -n /env/bin/virusbreakend

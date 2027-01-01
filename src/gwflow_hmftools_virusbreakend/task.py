@@ -3,14 +3,14 @@ from pathlib import Path
 
 from gwflow import Task, task_template
 
-from .inputs import validate
+from .inputs import resolve_image, validate
 from .parameters import validate_sample
 from .resources import job_budget
 
 
 @task_template
-def virusbreakend(*, tumor, fasta, fai, sequence_dict, index, database, resources, image) -> Task:
-    """Run nf-core/gridss:2.13.2--1 in an explicitly staged SIF."""
+def virusbreakend(*, tumor, fasta, fai, sequence_dict, index, database, resources, image=None) -> Task:
+    """Run nf-core/gridss:2.13.2--1 using the released image or a local override."""
     options, heap = job_budget(resources)
 
     name = tumor.sample_name
@@ -33,10 +33,10 @@ def virusbreakend(*, tumor, fasta, fai, sequence_dict, index, database, resource
             "--threads", str(options["cores"]), "--db", "db/", "--output", vcf,
             "--reference", "reference.fa", "tumor.bam"]
 
-    validate(staged, image)
+    validate(staged)
     task = Task(inputs=list(staged.values()))
     target = task.target("process", inputs=task.inputs, stage_as=staged,
-                         outputs=list(outputs.values()), image=Path(image), **options)
+                         outputs=list(outputs.values()), image=resolve_image(image), **options)
     target << shlex.join(args)
     for key, filename in outputs.items():
         task.retain(key, source=target.output(filename), path=filename)
