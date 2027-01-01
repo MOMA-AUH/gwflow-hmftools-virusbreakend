@@ -29,6 +29,7 @@ test:
   commands:
     - python -c "from inspect import signature; from gwflow_hmftools_virusbreakend import virusbreakend; assert signature(virusbreakend).parameters['image'].default is None"
     - python -c "from gwflow_hmftools_virusbreakend import virusbreakend"
+    - python -c "import json; from importlib.resources import files; json.loads(files('gwflow_hmftools_virusbreakend').joinpath('image-manifest.json').read_text())"
 
 about:
   summary: {{ project["description"] }}
