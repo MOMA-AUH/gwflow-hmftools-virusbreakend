@@ -10,5 +10,5 @@ inputs = dict(tumor=BamSample("T", "T.bam", "T.bam.bai"), fasta="ref.fa", fai="r
                        "taxid10239.nbr", "taxonomy/nodes.dmp", "library/viral/library.fna")})
 gwf = Workflow()
 task = virusbreakend(**inputs, resources=dict(cores=4, memory="16g", walltime="12:00:00"),
-                 image=os.environ["WORKFLOW_SIF"])
+                 image=os.environ.get("WORKFLOW_SIF"))
 analysis = gwf.task(task, key="pair")
